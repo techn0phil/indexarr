@@ -4,12 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"indexarr/internal/models"
+	"math"
 	"os"
 	"os/exec"
 	"strconv"
 	"strings"
-
-	"indexarr/internal/models"
 )
 
 type ffprobeOutput struct {
@@ -172,7 +172,9 @@ func parseFrameRate(rate string) float64 {
 	if err != nil || denominator == 0 {
 		return 0
 	}
-	return numerator / denominator
+
+	// Round to 3 decimal places
+	return math.Round((numerator/denominator)*1000) / 1000
 }
 
 func yesNo(value int) string {
