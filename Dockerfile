@@ -43,7 +43,7 @@ ENV CGO_CFLAGS="-D_LARGEFILE64_SOURCE"
 RUN CGO_ENABLED=1 GOOS=linux go build -a -tags musl -ldflags="-s -w -extldflags '-static'" -o /indexarr ./cmd/server
 
 # =============================================================================
-# Stage 3: Runtime (Alpine with Nginx + mediainfo + Go backend)
+# Stage 3: Runtime (Alpine with Nginx + mediainfo + ffprobe + Go backend)
 # =============================================================================
 FROM alpine:3.25.1
 
@@ -56,6 +56,7 @@ RUN apk update && apk upgrade --no-cache && apk add --no-cache \
     ca-certificates \
     nginx \
     mediainfo \
+    ffmpeg \
     sqlite-libs \
     tzdata \
     su-exec

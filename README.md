@@ -134,6 +134,7 @@ The easiest and recommended way to run Indexarr is with Docker Compose. The prov
 - Node.js (>=24)
 - Go (>=1.25)
 - mediainfo CLI (for video file analysis)
+- ffprobe with Blu-ray protocol support (for Blu-ray ISO analysis)
 
 
 ### Backend setup

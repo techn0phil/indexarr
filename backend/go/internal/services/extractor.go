@@ -95,13 +95,7 @@ func (e *Extractor) Extract(filePath string) (*models.MediaInfo, int64, int, err
 	cmd := exec.CommandContext(ctx, e.mediainfoPath, "--Output=JSON", filePath)
 	output, err := cmd.Output()
 
-	// We execute this immediately after the file is read, whether mediainfo succeeded or failed. .
-	// This ensures that we free up the cached file data as soon as possible, preventing memory bloat on Linux.
-	if f, openErr := os.Open(filePath); openErr == nil {
-		// Tell Linux we no longer need the cached parts of this heavy file
-		_ = unix.Fadvise(int(f.Fd()), 0, 0, unix.FADV_DONTNEED)
-		f.Close()
-	}
+	releaseFileCache(filePath)
 
 	if err != nil {
 		if ctx.Err() == context.DeadlineExceeded {
@@ -121,6 +115,13 @@ func (e *Extractor) Extract(filePath string) (*models.MediaInfo, int64, int, err
 	config.GlobalLogger.Trace().Int64("duration_ms", mediainfoDuration.Milliseconds()).Str("file", filePath).Msg("Mediainfo extraction completed")
 
 	return info, fileSize, duration, nil
+}
+
+func releaseFileCache(filePath string) {
+	if f, err := os.Open(filePath); err == nil {
+		_ = unix.Fadvise(int(f.Fd()), 0, 0, unix.FADV_DONTNEED)
+		f.Close()
+	}
 }
 
 // parseMediaInfo converts MediainfoOutput to models.MediaInfo
