@@ -392,8 +392,7 @@ func (c *TMDBClient) EnrichMovie(movie *models.Movie) error {
 		return nil // No matches found
 	}
 
-	// Use the first result
-	match := results.Results[0]
+	match := results.Results[findBestMovieMatchIndex(results, movie.Title, movie.Year)]
 
 	// Get full details
 	details, err := c.GetMovieDetails(match.ID)
@@ -452,6 +451,21 @@ func (c *TMDBClient) EnrichMovie(movie *models.Movie) error {
 	return nil
 }
 
+// findBestMovieMatchIndex selects the best match from TMDB search results based on title and year (case insensitive)
+func findBestMovieMatchIndex(results *TMDBSearchResult, title string, year int) int {
+	for i, r := range results.Results {
+		if strings.EqualFold(r.Title, title) && r.ReleaseDate != "" && len(r.ReleaseDate) >= 4 {
+			rYear, _ := strconv.Atoi(r.ReleaseDate[:4])
+			if year == 0 || rYear == year {
+				return i
+			}
+		}
+	}
+
+	// Fallback to the first result if no exact match is found
+	return 0
+}
+
 // EnrichSeries populates a series with metadata
 func (c *TMDBClient) EnrichSeries(series *models.Series) error {
 	if c.apiKey == "" {
@@ -468,8 +482,7 @@ func (c *TMDBClient) EnrichSeries(series *models.Series) error {
 		return nil // No matches found
 	}
 
-	// Use the first result
-	match := results.Results[0]
+	match := results.Results[findBestSeriesMatchIndex(results, series.Title, series.YearStart)]
 
 	// Get full details
 	details, err := c.GetTVDetails(match.ID)
@@ -541,6 +554,21 @@ func (c *TMDBClient) EnrichSeries(series *models.Series) error {
 	}
 
 	return nil
+}
+
+// findBestSeriesMatchIndex returns the index of the best matching series from the TMDB search results based on title and year.
+func findBestSeriesMatchIndex(results *TMDBTVSearchResult, title string, year int) int {
+	for i, r := range results.Results {
+		if strings.EqualFold(r.Name, title) && year > 0 && r.FirstAirDate != "" && len(r.FirstAirDate) >= 4 {
+			rYear, _ := strconv.Atoi(r.FirstAirDate[:4])
+			if year == 0 || rYear == year {
+				return i
+			}
+		}
+	}
+
+	// Fallback to the first result if no exact match is found
+	return 0
 }
 
 // EnrichEpisode populates an episode with metadata (requires series TMDB ID)
