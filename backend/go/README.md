@@ -289,18 +289,21 @@ If you see "database is locked" errors:
 3. Stop concurrent scans (only one scan should run at a time)
 4. Review [database-locking-analysis.md](/memories/repo/database-locking-analysis.md) for deeper insights
 
-### Mediainfo Not Found
-Ensure `mediainfo` CLI is installed on the system:
+### Media Analysis Tools Not Found
+Install `mediainfo` for video files and `ffprobe` with Blu-ray protocol support for Blu-ray ISO files:
 ```bash
 # Ubuntu/Debian
-sudo apt-get install mediainfo
+sudo apt-get install mediainfo ffmpeg
 
 # macOS
-brew install mediainfo
+brew install mediainfo ffmpeg
 
 # Docker
-# The Dockerfile includes mediainfo installation
+# The Dockerfile includes both tools
 ```
+
+Blu-ray ISO probing requires an ffprobe build with the `bluray` protocol
+(`ffprobe -protocols`). Encrypted discs may require additional decryption support.
 
 ### API Returns 401 Unauthorized
 If authentication is enabled (`AUTH_MODE=simple` or `oidc`):

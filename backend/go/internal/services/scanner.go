@@ -904,7 +904,7 @@ func (s *Scanner) processFile(filePath string, result *models.ScanResult) error 
 
 // processMovie handles a movie file
 func (s *Scanner) processMovie(filePath string, parsed *ParsedFilename, result *models.ScanResult) error {
-	isBluray := IsBlurayFolder(filePath)
+	isUncompressedBluray := IsBlurayFolder(filePath)
 	mediaFilePath := filePath
 
 	var mediaInfo *models.MediaInfo
@@ -912,7 +912,7 @@ func (s *Scanner) processMovie(filePath string, parsed *ParsedFilename, result *
 	var duration int
 	var err error
 
-	if !isBluray {
+	if !isUncompressedBluray {
 		// Check if movie already exists by file path
 		exists, err := repository.MovieExistsByFilePath(s.db, filePath)
 		if err != nil {
@@ -931,7 +931,14 @@ func (s *Scanner) processMovie(filePath string, parsed *ParsedFilename, result *
 	}
 
 	// Extract media info
-	mediaInfo, fileSize, duration, err = s.extractor.Extract(mediaFilePath)
+	if strings.EqualFold(filepath.Ext(mediaFilePath), ".iso") {
+		mediaInfo, fileSize, duration, err = s.extractor.ExtractBlurayISO(mediaFilePath)
+		if err != nil {
+			return fmt.Errorf("failed to extract Blu-ray ISO media info: %w", err)
+		}
+	} else {
+		mediaInfo, fileSize, duration, err = s.extractor.Extract(mediaFilePath)
+	}
 	if err != nil {
 		config.GlobalLogger.Warn().Err(err).Str("path", mediaFilePath).Msg("Mediainfo extraction failed")
 		// Continue with minimal info
@@ -943,7 +950,7 @@ func (s *Scanner) processMovie(filePath string, parsed *ParsedFilename, result *
 	}
 
 	// Handle extraction of media info and size from Bluray folder
-	if isBluray {
+	if isUncompressedBluray {
 		// Sometimes source field contains value like '00049.m2ts / 00049.m2ts'.
 		// Parse the source to extract the filename using regular expression.
 		regex := regexp.MustCompile(`\d{5}\.m2ts`)
