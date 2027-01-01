@@ -3,7 +3,7 @@ module indexarr
 go 1.27.3
 
 require (
-	github.com/mattn/go-colorable v0.1.14 // indirect
+	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
 )
 
@@ -15,7 +15,7 @@ require (
 	github.com/gorilla/websocket v1.5.3
 	github.com/joho/godotenv v1.5.1
 	github.com/mattn/go-sqlite3 v1.14.55
-	github.com/rs/zerolog v1.35.1
+	github.com/rs/zerolog v1.36.0
 	golang.org/x/crypto v0.62.0
 	golang.org/x/sys v0.51.0
 )
